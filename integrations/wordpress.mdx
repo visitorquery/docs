@@ -1,7 +1,259 @@
 ---
-title: Wordpress
-description: Block bots and proxy users on your Wordpress site
+title: WordPress and WooCommerce
+description: Detect proxy, VPN and bot visitors on your WordPress site and decide what happens to their registrations, comments, logins and WooCommerce orders
 ---
 
-This plugin is currently under development.
-Please check back later for updates.
+The VisitorQuery plugin connects your WordPress site to VisitorQuery. It loads our script on the pages you protect and asks our API for a verdict when a visitor registers, comments, logs in or places an order. You choose what happens to a flagged visitor for each of those events.
+
+<img
+    className="border rounded-xl shadow-md"
+    src="/images/wordpress/settings.png"
+    alt="VisitorQuery settings screen in WordPress"
+/>
+
+## What it protects
+
+| Event | What you can do with a flagged visitor | Default |
+|---|---|---|
+| Registration (WordPress and WooCommerce "My account") | Refuse it | Refuse |
+| Comments and product reviews | Hold for moderation, mark as spam, or refuse | Hold |
+| WooCommerce orders (block and classic checkout) | Add a note, keep on hold after payment, or refuse | Add a note |
+| Login | Refuse it | Off |
+
+Administrators are never checked, so a VPN can't lock you out of your own site.
+
+## Requirements
+
+- WordPress 6.2 or newer and PHP 7.4 or newer.
+- WooCommerce 8.0 or newer for order protection. The plugin also works without WooCommerce.
+- A VisitorQuery project whose domain is your site's domain.
+
+The plugin is tested with WordPress 7.1, WooCommerce 11.3 and PHP 8.3.
+
+## Install and connect
+
+<Steps>
+  <Step title="Install the plugin">
+    Download `visitorquery.zip` from the [latest release](https://gitlab.com/visitorquery/wordpress/-/releases).
+    In WordPress, go to **Plugins → Add New Plugin → Upload Plugin**, choose the zip, click **Install Now**, then **Activate Plugin**.
+  </Step>
+  <Step title="Create a project">
+    In the [VisitorQuery dashboard](https://visitorquery.com/dashboard/projects), create a project and set its domain to your site's domain.
+    Copy the **Project ID** from the project's page.
+  </Step>
+  <Step title="Copy your Developer API key">
+    Open your profile in the dashboard and copy the key from the **Developer API key** tab.
+  </Step>
+  <Step title="Connect">
+    In WordPress, open **VisitorQuery → Settings**, paste both values and click **Save Changes**.
+    The plugin verifies them with our API. On success the top of the screen reads "Connected to project …".
+  </Step>
+</Steps>
+
+<Note>
+  Checks only run on the project's own domain. If the project's domain does not match your site, the settings screen tells you.
+</Note>
+
+### Keep the key out of the database
+
+Your Developer API key is only used in requests from your server to our API. It is never printed in a page, and the settings screen never shows it again after you save it.
+
+If you prefer not to store it in the database at all, define it in `wp-config.php`. It takes precedence over a saved key:
+
+```php
+define( 'VISITORQUERY_API_KEY', 'your-developer-api-key' );
+```
+
+## How it works
+
+1. On the pages you protect, the plugin loads our script with your project's public key, and the script checks the visitor's connection.
+2. The visitor's browser gets a session cookie named `vq_sid` with a random ID. The ID is created in the browser, so full-page caches never hand the same ID to two visitors.
+3. When the visitor registers, comments, logs in or checks out, your server asks our API for that session's scores. This is the [overall session result](/api-reference/detect/get-check-session-overall-result) endpoint:
+
+    ```http
+    GET https://visitorquery.com/api/v1/results/{projectId}/{sessionId}/general
+    Authorization: Bearer {Developer API key}
+    ```
+
+    ```json
+    { "data": { "scoreProxyVpn": 0.97, "scoreBot": 0.03 } }
+    ```
+
+4. The plugin compares the scores with your thresholds and applies the rule you chose for that event.
+
+<Note>
+  If our API can't be reached, nobody is flagged. A network problem between your server and VisitorQuery never blocks a customer. Requests time out after 4 seconds.
+</Note>
+
+## Settings
+
+### Detection
+
+- **Proxy and VPN**: flags a visitor whose proxy/VPN score reaches the threshold. The default threshold is 0.90.
+- **Bots**: flags a visitor whose bot score reaches the threshold. The default threshold is 0.90.
+- **Visitors who were not checked**: a visitor has no result when their browser blocks scripts, or when they act before the check finishes. Many bots fall in this group, and so do some privacy-minded people. Choose **Allow them** (default) or **Treat them as flagged**.
+- **Check visitors on**: **Protected pages only** (default) loads the script on the login and registration screens, posts with open comments, and the WooCommerce cart, checkout and account pages. **Every page** gives each visitor more time to be checked, and uses more of your plan's requests.
+
+Scores run from 0 to 1. Lowering a threshold catches more visitors and misjudges more of them. Start with the defaults and adjust after looking at the activity log.
+
+### Protection
+
+Each event in the [table above](#what-it-protects) has its own rule. **Message for refused visitors** is the text a visitor sees when their action is refused. Leave it empty to use the default.
+
+<img
+    className="border rounded-xl shadow-md"
+    src="/images/wordpress/checkout-refused.png"
+    alt="A refused order on the WooCommerce block checkout"
+/>
+
+### Why not just refuse everyone who is flagged?
+
+No detection is perfect, and some honest customers use a VPN. For orders, **Add a note** or **Keep on hold** lets a person make the final call. That costs you nothing when the verdict is right and saves a sale when it is wrong. Refusing outright suits events where a wrong call is cheap, such as a registration the visitor can retry.
+
+## WooCommerce orders
+
+With any order rule other than **Do nothing**, every order placed through the block checkout or the classic checkout gets its scores stored as order meta:
+
+| Meta key | Value |
+|---|---|
+| `_visitorquery_score_proxy` | Proxy/VPN score, 0 to 1 |
+| `_visitorquery_score_bot` | Bot score, 0 to 1 |
+| `_visitorquery_reasons` | Present only on flagged orders: `proxy`, `bot`, `missing`, or a comma-separated combination |
+
+A flagged order also gets a private order note:
+
+<img
+    className="border rounded-xl shadow-md"
+    src="/images/wordpress/order-note.png"
+    alt="Order note on a flagged WooCommerce order"
+    width="320"
+/>
+
+With **Add a note and keep the order on hold after payment**, a flagged order moves to **On hold** when its payment completes, where an unflagged order would move to Processing or Completed. The customer has paid and received the usual confirmation. You review the order, then process or refund it.
+
+The plugin is compatible with High-Performance Order Storage and with the cart and checkout blocks.
+
+## Activity log
+
+**VisitorQuery → Activity log** lists every action the plugin took, newest first, with the scores behind it and a link to the order or user involved.
+
+<img
+    className="border rounded-xl shadow-md"
+    src="/images/wordpress/activity-log.png"
+    alt="VisitorQuery activity log in WordPress"
+/>
+
+Each entry holds the visitor's IP address as your server saw it. Entries are deleted after the number of days you set under **Keep entries for** (30 by default), and **Clear log** removes them all at once.
+
+## Use it in your own code
+
+Call `visitorquery_is_flagged()` anywhere you handle a visitor's action:
+
+```php
+// True when the current visitor is flagged under your thresholds.
+// Administrators are never flagged.
+if ( function_exists( 'visitorquery_is_flagged' ) && visitorquery_is_flagged() ) {
+	// Ask for extra verification, skip a discount, hide a form...
+}
+```
+
+`visitorquery_get_verdict()` returns the details:
+
+```php
+$verdict = visitorquery_get_verdict();
+/*
+array(
+	'status'      => 'flagged',        // clean | flagged | missing | error | unconfigured
+	'flagged'     => true,
+	'reasons'     => array( 'proxy' ), // any of: proxy, bot, missing
+	'score_proxy' => 0.97,             // null when there are no scores
+	'score_bot'   => 0.03,
+	'session_id'  => '5f2c…',
+)
+*/
+```
+
+The verdict is fetched once per page load and reused, however often you call these functions.
+
+<Warning>
+  Our script must have run in the visitor's browser before you ask for a verdict. If your form lives on a page that is not protected by default, load the script there with the `visitorquery_load_script` filter, or set **Check visitors on** to **Every page**.
+</Warning>
+
+### Example: Contact Form 7
+
+```php
+// Load the script on the page that holds the form.
+add_filter( 'visitorquery_load_script', function ( $load ) {
+	return $load || is_page( 'contact' );
+} );
+
+// Treat submissions from flagged visitors as spam.
+add_filter( 'wpcf7_spam', function ( $spam ) {
+	return $spam || ( function_exists( 'visitorquery_is_flagged' ) && visitorquery_is_flagged() );
+} );
+```
+
+### Filters
+
+| Filter | Arguments | Use |
+|---|---|---|
+| `visitorquery_load_script` | `bool $load` | Load the script on more pages, or fewer. |
+| `visitorquery_bypass` | `bool $bypass`, `WP_User\|null $user` | Skip checks for more people, for example a trusted role. |
+| `visitorquery_verdict` | `array $verdict` | Adjust a verdict before the plugin acts on it. |
+
+```php
+// Never check shop managers.
+add_filter( 'visitorquery_bypass', function ( $bypass, $user ) {
+	$user = $user ?: wp_get_current_user();
+	return $bypass || user_can( $user, 'manage_woocommerce' );
+}, 10, 2 );
+```
+
+### Emergency switch
+
+To switch every check off without deactivating the plugin, add this to `wp-config.php`:
+
+```php
+define( 'VISITORQUERY_DISABLE', true );
+```
+
+## Privacy
+
+- **What leaves your site**: on protected pages the visitor's browser connects to VisitorQuery, which processes technical details of the connection, including the IP address, and returns a risk score. Your server sends us the session ID and your credentials when it asks for a verdict. No names, email addresses, order contents or form fields are sent.
+- **Cookie**: `vq_sid` is a session cookie holding a random ID. It carries no personal data and is removed when the browser closes.
+- **What is stored on your site**: the activity log for the retention period you set, and the scores on WooCommerce orders.
+- **Privacy policy**: the plugin adds suggested wording to **Settings → Privacy → Policy guide** in WordPress.
+- **Uninstalling** the plugin deletes its settings and its activity log. Order meta stays with your orders.
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="VisitorQuery rejected the Developer API key">
+    Copy the key again from the **Developer API key** tab of your profile. A project's public or private key will not work in this field.
+  </Accordion>
+  <Accordion title="VisitorQuery could not find that project for this API key">
+    The Project ID is wrong, or the project belongs to a different account than the key.
+  </Accordion>
+  <Accordion title="This site could not reach the VisitorQuery API">
+    Your host or a firewall blocks outgoing HTTPS requests. Ask your host to allow requests to `visitorquery.com`.
+  </Accordion>
+  <Accordion title="Nobody is ever flagged">
+    Check that the settings screen says "Connected", that the project's domain matches your site, and that results appear for your project in the dashboard when you browse a protected page.
+    If your site sends a content-security policy, it must allow scripts from `cdn.visitorquery.com` and connections to `*.visitorquery.com`.
+  </Accordion>
+  <Accordion title="A real customer was flagged">
+    Raise the threshold, or change the rule for that event from refuse to hold or note. To exempt a group of users, use the `visitorquery_bypass` filter.
+  </Accordion>
+  <Accordion title="Do caching plugins interfere?">
+    No. The session ID is created in the browser, and verdicts are fetched on form submissions, which caches don't store.
+    If your optimisation plugin combines or delays JavaScript and checks stop arriving, exclude `visitorquery.js` and `visitorquery-init.js` from that optimisation.
+  </Accordion>
+</AccordionGroup>
+
+## Source code
+
+The plugin is open source under GPL-2.0-or-later: [gitlab.com/visitorquery/wordpress](https://gitlab.com/visitorquery/wordpress).
+
+## I need more features
+
+If you have a use case the plugin doesn't cover, please [let us know](https://visitorquery.com/support).

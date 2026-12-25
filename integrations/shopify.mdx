@@ -4,7 +4,7 @@ description: See which Shopify orders came from a buyer behind a proxy or VPN, s
 ---
 
 <Warning>
-  **TODO before publishing:** the VisitorQuery app for Shopify is not available yet. This page is a draft. Every open point is marked with TODO, and the screenshots come from a test version of the app.
+  **TODO before publishing:** the VisitorQuery app for Shopify is not available yet. This page is a draft. Two points are open and marked with TODO: the App Store link, and the text on cookies and privacy policies. The screenshots show an invented customer and invented orders.
 </Warning>
 
 The VisitorQuery app checks the connection of people who visit your Shopify store. When one of them places an order, the app adds the result to that order. If the buyer was behind a proxy or VPN, you see it before you ship.
@@ -30,8 +30,54 @@ All of this depends on the visitor check, which you have to [turn on in your the
 ## Install the app
 
 <Warning>
-  **TODO before publishing:** add the App Store link, the install steps, the permissions the app asks for, how the store is connected to VisitorQuery, and the plans and prices.
+  **TODO before publishing:** add the App Store link.
 </Warning>
+
+<Steps>
+  <Step title="Add the app">
+    Open VisitorQuery in the Shopify App Store, click **Install** and approve the permissions.
+  </Step>
+  <Step title="Choose a plan">
+    In the app, open **Plan** and click **Choose a plan**. Shopify shows the plans and handles the payment. There is a free plan. Orders are not checked until you choose one.
+  </Step>
+  <Step title="Turn on the visitor check">
+    Follow [the steps below](#turn-on-the-visitor-check).
+  </Step>
+</Steps>
+
+You don't need a VisitorQuery account or an API key. The app connects your store by itself, and its home page shows whether the check is on.
+
+<img
+    className="border rounded-xl shadow-md"
+    src="/images/shopify/app-home.png"
+    alt="Home page of the VisitorQuery app with the storefront check on, the figures of the last 7 days and the recent orders"
+/>
+
+### Permissions
+
+| Shopify permission | Why the app needs it |
+|---|---|
+| Read and edit orders | To read new orders, set the risk rating and add the tag |
+| Add a pixel and read customer events | To know which check belongs to which order |
+
+## Plans
+
+| Plan | Checked orders per month | Price per month (USD) |
+|---|---|---|
+| Free | 50 | $0 |
+| Starter | 500 | $9 |
+| Growth | 2,500 | $29 |
+| Pro | 10,000 | $79 |
+
+Only orders with a finished check count. Test orders and orders that were not checked don't. A new month starts on the first day, at midnight UTC.
+
+When you reach the limit, new orders are not checked until the next month. They get no rating and no tag, so they are never flagged because of the limit, and you never pay extra. The app's home page and the card on the order both tell you. If you choose a bigger plan, the app also checks the orders of the last 7 days that were over the limit.
+
+<img
+    className="border rounded-xl shadow-md"
+    src="/images/shopify/app-plan.png"
+    alt="Plan page of the app with 212 of 500 orders checked this month and the four plans"
+/>
 
 ## Turn on the visitor check
 
@@ -39,18 +85,15 @@ This step is required. Shopify leaves the visitor check off until you turn it on
 
 <Steps>
   <Step title="Open the theme editor">
-    In your Shopify admin, go to **Online Store**, find the theme your store uses and click **Edit theme**.
+    On the home page of the app, click **Open theme editor**. It opens the theme your store uses, under **App embeds**, with the VisitorQuery switch already on.
   </Step>
-  <Step title="Open App embeds">
-    Click the **App embeds** icon at the top left.
-  </Step>
-  <Step title="Turn on VisitorQuery">
-    Click the switch next to **VisitorQuery**.
+  <Step title="Look at the switch">
+    The switch next to **VisitorQuery check** must be on. If it isn't, click it.
 
     <img
         className="border rounded-xl shadow-md"
         src="/images/shopify/theme-editor.png"
-        alt="The VisitorQuery switch, turned on, under App embeds in the Shopify theme editor"
+        alt="The VisitorQuery check switch, turned on, under App embeds in the Shopify theme editor"
     />
   </Step>
   <Step title="Save">
@@ -62,9 +105,9 @@ This step is required. Shopify leaves the visitor check off until you turn it on
   The switch belongs to one theme. If you publish a different theme later, turn it on there too.
 </Note>
 
-<Warning>
-  **TODO before publishing:** describe the settings of the final app, including any under this switch.
-</Warning>
+The switch has no options of its own. The app's options are on its [Settings](#settings) page.
+
+You can also get there without the app: go to **Online Store**, click **Edit theme**, then the **App embeds** icon at the top left.
 
 ## Add the card to your order page (optional)
 
@@ -103,6 +146,25 @@ Shopify doesn't add app cards by itself, so you do this once:
 </Steps>
 
 To remove the card, click the pin again.
+
+## Settings
+
+Open **Settings** in the app. Changes apply to new orders.
+
+| Setting | What it does | Default |
+|---|---|---|
+| **Risk level in Shopify** | The rating for an order through a proxy or VPN: Medium or High | Medium |
+| **How sure we must be** | From 50% to 100%. A lower number finds more proxies and VPNs, and is wrong more often. | 90% |
+| **Add the tag visitorquery-risk** | Tags flagged orders | On |
+| **Mark them as low risk** | Gives a Low rating to orders without a proxy or VPN that came from the address we checked | On |
+
+The page also lists [customer data requests](#what-the-app-stores).
+
+<img
+    className="border rounded-xl shadow-md"
+    src="/images/shopify/app-settings.png"
+    alt="Settings page of the app with the risk level, how sure we must be, the tag, the low risk option and customer data requests"
+/>
 
 ## What the results mean
 
@@ -154,7 +216,16 @@ Flagged orders also get the tag `visitorquery-risk`, so you can find them in you
 - the buyer's browser blocked the check;
 - we couldn't match the order to a store visit;
 - the order didn't come through your online store;
-- VisitorQuery couldn't be reached.
+- VisitorQuery couldn't be reached;
+- you haven't chosen a plan, or your [plan's monthly limit](#plans) was reached.
+
+## Orders placed with Buy it now
+
+**Buy it now** skips the cart and goes straight to checkout. These orders are checked too. The app links the check to the order at checkout. Some browsers block that, so it also adds a hidden line to the product.
+
+On the order page you may see this line under the product: `__vq_sid` and a long code. It's a random ID and says nothing about the buyer, so you can ignore it.
+
+Buyers don't see it at checkout, in Shopify's order confirmation email or on Shopify's packing slip. If you use your own email or packing slip template and it prints every line item property, leave out the ones whose name starts with an underscore.
 
 ## Why doesn't the app cancel flagged orders?
 
@@ -169,19 +240,38 @@ No detection is perfect, and some honest customers use a VPN. Canceling automati
 
 ## Privacy
 
-The visitor's browser connects to VisitorQuery, which processes technical details of the connection, including the IP address. A random ID links the check to the order.
+The visitor's browser connects to VisitorQuery, which processes technical details of the connection, including the IP address. A random ID links the check to the order. The app itself doesn't store your buyers' names, emails, phone numbers, postal addresses or IP addresses.
 
 The app doesn't write anything in the order's **Notes**. Shopify prints notes on packing slips by default, so your buyer could read them.
 
+### What the app stores
+
+| Data | Kept for |
+|---|---|
+| Orders with their results, and the VisitorQuery check behind each one | 90 days |
+| Links between a checkout and a check | 7 days |
+| Customer data requests and the answers | 30 days |
+| Number of checked orders per month | 13 months |
+| The app's access to your store | Until you uninstall the app |
+
+When you uninstall the app, it loses access to your store right away. Shopify asks us to delete your store's data 48 hours later, and we then delete all of it from the app. The ratings and tags already on your orders stay in Shopify.
+
+Checks of visitors who never placed an order have no fixed end date. VisitorQuery keeps them until your store's data is deleted, and they are not linked to an order or a name.
+
+When a customer asks you for their data in Shopify, the request appears in the app under **Settings** for 30 days. Download our answer and pass it on to the customer. When Shopify asks us to delete a customer's data, the app does it by itself.
+
 <Warning>
-  **TODO before publishing:** confirm which order data the final app stores and for how long, how it behaves when a visitor declines cookies, and what stores should add to their privacy policy.
+  **TODO before publishing:** confirm how the app behaves when a visitor declines cookies, and what stores should add to their privacy policy.
 </Warning>
 
 ## Troubleshooting
 
 <AccordionGroup>
   <Accordion title="Every order says it was not checked">
-    Open the theme editor and make sure the VisitorQuery switch is on, in the theme your store uses now, and that you clicked **Save**.
+    Open the theme editor and make sure the **VisitorQuery check** switch is on, in the theme your store uses now, and that you clicked **Save**.
+  </Accordion>
+  <Accordion title="New orders are suddenly not checked">
+    You may have reached your plan's monthly limit. The home page of the app says so. Choose a bigger plan or wait for the next month.
   </Accordion>
   <Accordion title="The card disappeared">
     It was added without being pinned, or someone on your staff unpinned it. [Add it again](#add-the-card-to-your-order-page-optional) and click the pin.

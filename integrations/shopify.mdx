@@ -108,13 +108,18 @@ To remove the card, click the pin again.
 
 | Card title | Rating | Meaning |
 |---|---|---|
-| Proxy or VPN detected | Medium | The buyer hid their real connection when visiting your store. |
-| No proxy or VPN detected | Low | We found no sign of a proxy or VPN. We only check the connection, so review the rest of the order as usual. |
+| Proxy or VPN detected | Medium, or High if you [choose it](#the-medium-rating) | The buyer seems to have hidden their real connection when visiting your store. This can be wrong and isn't proof of fraud. |
+| No proxy or VPN detected | Low, or no risk level if you turn that off | We found no sign of a proxy or VPN, and the order came from the same address we checked. We only check the connection, so review the rest of the order as usual. |
 | Different connection used | No risk level | We found no proxy or VPN, but the order came from another connection that we didn't check. This can be normal, for example when a phone switches from Wi-Fi to mobile data. |
+| Order connection not compared | No risk level | We found no proxy or VPN on the connection we checked, but we couldn't compare it with the connection used for the order. We can't say whether that one was a proxy or VPN. This is common and doesn't make the order risky. |
 | No clear result | No risk level | The check finished but doesn't tell us enough. Review the order as usual. |
-| Connection not checked | No risk level | We have no finished check for this order. See [below](#orders-that-were-not-checked). |
+| Connection not checked | No risk level | We have no finished check from the 24 hours before this order. See [below](#orders-that-were-not-checked). |
 
-The result can take a few minutes to appear after an order is placed. Until then the card says "still checking".
+The result usually appears within a few minutes after an order is placed. Until then the card says "still checking". After 15 minutes without a result, the order is marked as not checked. If a result arrives in the next few hours, the app updates the order.
+
+### Why two connections can't always be compared
+
+A Low rating needs the same address in the check and in the order. "Order connection not compared" appears when one of the two addresses is missing, or when the order came over IPv6, a newer type of internet address that our check doesn't support yet. One buyer can use both types at the same time, so a difference says nothing about them. Review the order as usual.
 
 ### The Medium rating
 
@@ -122,26 +127,30 @@ The result can take a few minutes to appear after an order is placed. Until then
 
 - **Proxy or VPN detected**
 - **The buyer's real location may be hidden**
+- **This can be wrong and isn't proof of fraud. Check the address and payment details before you ship.**
 
 <img
     className="border rounded-xl shadow-md"
     src="/images/shopify/risk-reasons.png"
-    alt="Medium risk order window with the two reasons given by VisitorQuery"
+    alt="Medium risk order window with reasons given by VisitorQuery"
 />
 
-It isn't proof of fraud, since some people use a VPN for privacy. Check that the address and payment details match, and contact the buyer if something looks wrong.
+Some people use a VPN for privacy, and a slow connection can look like one. Check that the address and payment details match, and contact the buyer if something looks wrong.
+
+In the app, under **Settings**, you can choose High instead of Medium. Do this only if you review every such order.
 
 The rating is separate from **Fraud risk**, which is Shopify's own analysis.
 
 ### The visitorquery-risk tag
 
-Flagged orders also get the tag `visitorquery-risk`, so you can find them in your order list. The app adds it once. If you remove it after reviewing an order, it stays removed.
+Flagged orders also get the tag `visitorquery-risk`, so you can find them in your order list. You can turn the tag off in the app under **Settings**. The app adds it once. If you remove it after reviewing an order, it stays removed.
 
 ### Orders that were not checked
 
 "Connection not checked" says nothing about the buyer and doesn't make the order risky. It happens when:
 
 - the buyer left the page before the check finished;
+- the last check was more than 24 hours before the order;
 - the buyer's browser blocked the check;
 - we couldn't match the order to a store visit;
 - the order didn't come through your online store;

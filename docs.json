@@ -47,7 +47,8 @@
 					"integrations/react",
 					"integrations/astrojs",
 					"integrations/whmcs",
-					"integrations/wordpress"
+					"integrations/wordpress",
+					"integrations/laravel"
 				]
 			}
 		],

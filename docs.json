@@ -48,7 +48,8 @@
 					"integrations/astrojs",
 					"integrations/whmcs",
 					"integrations/wordpress",
-					"integrations/laravel"
+					"integrations/laravel",
+					"integrations/shopify"
 				]
 			}
 		],

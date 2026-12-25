@@ -1,0 +1,187 @@
+---
+title: Shopify
+description: See which Shopify orders came from a buyer behind a proxy or VPN, so you can review them before you ship
+---
+
+<Warning>
+  **TODO before publishing:** the VisitorQuery app for Shopify is not available yet. This page is a draft. Every open point is marked with TODO, and the screenshots come from a test version of the app.
+</Warning>
+
+The VisitorQuery app checks the connection of people who visit your Shopify store. When one of them places an order, the app adds the result to that order. If the buyer was behind a proxy or VPN, you see it before you ship.
+
+The app never blocks a buyer, and it never holds, cancels or refunds an order. You decide what to do.
+
+<img
+    className="border rounded-xl shadow-md"
+    src="/images/shopify/order-flagged.png"
+    alt="A flagged Shopify order with the VisitorQuery Medium rating, the visitorquery-risk tag and the VisitorQuery card"
+/>
+
+## What you get on an order
+
+| Where | What you see | Setup |
+|---|---|---|
+| **Conversion** section of the order | A VisitorQuery risk rating with its reasons | None |
+| **Tags** | `visitorquery-risk`, on flagged orders only | None |
+| **Blocks** | A card that explains the result in plain words | [Optional](#add-the-card-to-your-order-page-optional) |
+
+All of this depends on the visitor check, which you have to [turn on in your theme](#turn-on-the-visitor-check).
+
+## Install the app
+
+<Warning>
+  **TODO before publishing:** add the App Store link, the install steps, the permissions the app asks for, how the store is connected to VisitorQuery, and the plans and prices.
+</Warning>
+
+## Turn on the visitor check
+
+This step is required. Shopify leaves the visitor check off until you turn it on, and without it no buyer is checked.
+
+<Steps>
+  <Step title="Open the theme editor">
+    In your Shopify admin, go to **Online Store**, find the theme your store uses and click **Edit theme**.
+  </Step>
+  <Step title="Open App embeds">
+    Click the **App embeds** icon at the top left.
+  </Step>
+  <Step title="Turn on VisitorQuery">
+    Click the switch next to **VisitorQuery**.
+
+    <img
+        className="border rounded-xl shadow-md"
+        src="/images/shopify/theme-editor.png"
+        alt="The VisitorQuery switch, turned on, under App embeds in the Shopify theme editor"
+    />
+  </Step>
+  <Step title="Save">
+    Click **Save**. The check now runs when people visit your store.
+  </Step>
+</Steps>
+
+<Note>
+  The switch belongs to one theme. If you publish a different theme later, turn it on there too.
+</Note>
+
+<Warning>
+  **TODO before publishing:** describe the settings of the final app, including any under this switch.
+</Warning>
+
+## Add the card to your order page (optional)
+
+You can skip this step. The rating, its reasons and the tag appear on your orders without it. The card adds a short explanation of the result, and also tells you when an order was not checked.
+
+Shopify doesn't add app cards by itself, so you do this once:
+
+<Steps>
+  <Step title="Find Blocks">
+    Open any order and scroll to **Blocks**, above **Timeline**. Click **+ Block**.
+
+    <img
+        className="border rounded-xl shadow-md"
+        src="/images/shopify/add-block.png"
+        alt="The Blocks area of a Shopify order with the + Block button"
+    />
+  </Step>
+  <Step title="Choose the card">
+    Click **VisitorQuery verdict**.
+
+    <img
+        className="border rounded-xl shadow-md"
+        src="/images/shopify/choose-card.png"
+        alt="VisitorQuery verdict in the list that opens under + Block"
+    />
+  </Step>
+  <Step title="Pin it">
+    Click the pin icon at the top right of the card. It then shows on every order, for all your staff. Without the pin, the card is gone when you open the next order.
+
+    <img
+        className="border rounded-xl shadow-md"
+        src="/images/shopify/pin-card.png"
+        alt="The pin icon on the VisitorQuery card, with the label Pin to page for all staff"
+    />
+  </Step>
+</Steps>
+
+To remove the card, click the pin again.
+
+## What the results mean
+
+| Card title | Rating | Meaning |
+|---|---|---|
+| Proxy or VPN detected | Medium | The buyer hid their real connection when visiting your store. |
+| No proxy or VPN detected | Low | We found no sign of a proxy or VPN. We only check the connection, so review the rest of the order as usual. |
+| Different connection used | No risk level | We found no proxy or VPN, but the order came from another connection that we didn't check. This can be normal, for example when a phone switches from Wi-Fi to mobile data. |
+| No clear result | No risk level | The check finished but doesn't tell us enough. Review the order as usual. |
+| Connection not checked | No risk level | We have no finished check for this order. See [below](#orders-that-were-not-checked). |
+
+The result can take a few minutes to appear after an order is placed. Until then the card says "still checking".
+
+### The Medium rating
+
+**Medium** next to VisitorQuery means "look at this order before you ship". Click it to see the reasons:
+
+- **Proxy or VPN detected**
+- **The buyer's real location may be hidden**
+
+<img
+    className="border rounded-xl shadow-md"
+    src="/images/shopify/risk-reasons.png"
+    alt="Medium risk order window with the two reasons given by VisitorQuery"
+/>
+
+It isn't proof of fraud, since some people use a VPN for privacy. Check that the address and payment details match, and contact the buyer if something looks wrong.
+
+The rating is separate from **Fraud risk**, which is Shopify's own analysis.
+
+### The visitorquery-risk tag
+
+Flagged orders also get the tag `visitorquery-risk`, so you can find them in your order list. The app adds it once. If you remove it after reviewing an order, it stays removed.
+
+### Orders that were not checked
+
+"Connection not checked" says nothing about the buyer and doesn't make the order risky. It happens when:
+
+- the buyer left the page before the check finished;
+- the buyer's browser blocked the check;
+- we couldn't match the order to a store visit;
+- the order didn't come through your online store;
+- VisitorQuery couldn't be reached.
+
+## Why doesn't the app cancel flagged orders?
+
+No detection is perfect, and some honest customers use a VPN. Canceling automatically would cost you those sales. With a rating on the order, a person makes the final call.
+
+## What is not checked
+
+- **Checkout pages.** The check runs on your store's pages, before checkout. Shopify doesn't allow it on the checkout pages.
+- **Point of Sale (POS).** Buyers in a physical shop don't open your online store.
+- **Draft orders.** You or your staff create these in the admin.
+- **Headless storefronts.** The check is part of a Shopify theme, so it doesn't run on a storefront built without one.
+
+## Privacy
+
+The visitor's browser connects to VisitorQuery, which processes technical details of the connection, including the IP address. A random ID links the check to the order.
+
+The app doesn't write anything in the order's **Notes**. Shopify prints notes on packing slips by default, so your buyer could read them.
+
+<Warning>
+  **TODO before publishing:** confirm which order data the final app stores and for how long, how it behaves when a visitor declines cookies, and what stores should add to their privacy policy.
+</Warning>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Every order says it was not checked">
+    Open the theme editor and make sure the VisitorQuery switch is on, in the theme your store uses now, and that you clicked **Save**.
+  </Accordion>
+  <Accordion title="The card disappeared">
+    It was added without being pinned, or someone on your staff unpinned it. [Add it again](#add-the-card-to-your-order-page-optional) and click the pin.
+  </Accordion>
+  <Accordion title="A real customer was flagged">
+    They probably use a VPN. If the address and payment details look right, ship the order as usual. You can remove the tag, and the app won't put it back.
+  </Accordion>
+</AccordionGroup>
+
+## I need more features
+
+If you have a use case the app doesn't cover, please [let us know](https://visitorquery.com/support).

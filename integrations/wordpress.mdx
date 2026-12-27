@@ -82,7 +82,7 @@ define( 'VISITORQUERY_API_KEY', 'your-developer-api-key' );
 4. The plugin compares the scores with your thresholds and applies the rule you chose for that event.
 
 <Note>
-  If our API can't be reached, nobody is flagged. A network problem between your server and VisitorQuery never blocks a customer. Requests time out after 4 seconds.
+  A network problem between your server and VisitorQuery never blocks a customer. Requests time out after 4 seconds.
 </Note>
 
 ## Settings
@@ -91,8 +91,8 @@ define( 'VISITORQUERY_API_KEY', 'your-developer-api-key' );
 
 - **Proxy and VPN**: flags a visitor whose proxy/VPN score reaches the threshold. The default threshold is 0.90.
 - **Bots**: flags a visitor whose bot score reaches the threshold. The default threshold is 0.90.
-- **Visitors who were not checked**: a visitor has no result when their browser blocks scripts, or when they act before the check finishes. Many bots fall in this group, and so do some privacy-minded people. Choose **Allow them** (default) or **Treat them as flagged**.
-- **Check visitors on**: **Protected pages only** (default) loads the script on the login and registration screens, posts with open comments, and the WooCommerce cart, checkout and account pages. **Every page** gives each visitor more time to be checked, and uses more of your plan's requests.
+- **Visitors who were not checked**: what to do when there is no result for a visitor. Choose **Allow them** (default) or **Treat them as flagged**. We recommend **Treat them as flagged**, together with a rule that lets you review, such as **Add a note** or **Hold**.
+- **Check visitors on**: **Protected pages only** (default) loads the script on the login and registration screens, posts with open comments, and the WooCommerce cart, checkout and account pages. **Every page** gives the most reliable results, and uses more of your plan's requests.
 
 Scores run from 0 to 1. Lowering a threshold catches more visitors and misjudges more of them. Start with the defaults and adjust after looking at the activity log.
 

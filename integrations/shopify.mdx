@@ -166,13 +166,13 @@ The page also lists [customer data requests](#what-the-app-stores).
 
 ### How often to check
 
-Every 10 minutes is right for most stores. A shorter time notices changes sooner and sends more requests from the shopper's browser. **On every page** checks on every page of your store, including the home page. The other choices check on product, collection and cart pages, and on all pages once something is in the cart.
+Every 10 minutes is right for most stores. A shorter time notices changes sooner and sends more requests from the shopper's browser. **On every page** checks on every page of your store, including the home page.
 
 With every choice, we usually notice when a shopper's connection changes, for example when they turn a VPN on or off, and check again at once.
 
 ### Hold Buy it now
 
-**Buy it now** goes straight to checkout, so a fast shopper can leave before the check finishes. With this setting they can't use the button while a check runs. That usually takes about 6 seconds, and never more than 20. If the check fails or is blocked, the button works right away.
+**Buy it now** goes straight to checkout. With this setting, shoppers can't use the button until the check has finished. That usually takes about 6 seconds, and never more than 20.
 
 This can cost you sales, so leave it off unless many of your **Buy it now** orders are not checked. It doesn't stop anyone: shoppers with a VPN can still buy, and the order gets its rating as usual. **Add to cart** and the checkout button are never held.
 
@@ -186,13 +186,13 @@ This can cost you sales, so leave it off unless many of your **Buy it now** orde
 | Different connection used | No risk level | We found no proxy or VPN, but the order came from another connection that we didn't check. This can be normal, for example when a phone switches from Wi-Fi to mobile data. |
 | Order connection not compared | No risk level | We found no proxy or VPN on the connection we checked, but we couldn't compare it with the connection used for the order. We can't say whether that one was a proxy or VPN. This is common and doesn't make the order risky. |
 | No clear result | No risk level | The check finished but doesn't tell us enough. Review the order as usual. |
-| Connection not checked | No risk level | We have no finished check from the 24 hours before this order. See [below](#orders-that-were-not-checked). |
+| Connection not checked | No risk level | We have no finished check for this order. See [below](#orders-that-were-not-checked). |
 
 The result usually appears within a few minutes after an order is placed. Until then the card says "still checking". After 15 minutes without a result, the order is marked as not checked. If a result arrives in the next few hours, the app updates the order.
 
 ### Why two connections can't always be compared
 
-A Low rating needs the same address in the check and in the order. "Order connection not compared" appears when one of the two addresses is missing, or when the order came over IPv6, a newer type of internet address that our check doesn't support yet. One buyer can use both types at the same time, so a difference says nothing about them. Review the order as usual.
+A Low rating needs the same address in the check and in the order, and sometimes one of the two isn't available. That says nothing about the buyer. Review the order as usual.
 
 If we found a proxy or VPN earlier in the visit and can't compare it with the connection of the order, the order stays flagged.
 
@@ -210,7 +210,7 @@ If we found a proxy or VPN earlier in the visit and can't compare it with the co
     alt="Medium risk order window with reasons given by VisitorQuery"
 />
 
-Some people use a VPN for privacy, and a slow connection can look like one. Check that the address and payment details match, and contact the buyer if something looks wrong.
+Some people use a VPN for privacy. Check that the address and payment details match, and contact the buyer if something looks wrong.
 
 In the app, under **Settings**, you can choose High instead of Medium. Do this only if you review every such order.
 
@@ -222,15 +222,13 @@ Flagged orders also get the tag `visitorquery-risk`, so you can find them in you
 
 ### Orders that were not checked
 
-"Connection not checked" says nothing about the buyer and doesn't make the order risky. It happens when:
+"Connection not checked" means we have no result for the order. Look at the address and payment details as you would for a flagged order.
 
-- the buyer left the page before the check finished;
-- the last check was more than 24 hours before the order;
-- the buyer's browser blocked the check;
-- we couldn't match the order to a store visit;
-- the order didn't come through your online store;
-- VisitorQuery couldn't be reached;
-- you haven't chosen a plan, or your [plan's monthly limit](#plans) was reached.
+If you see it often, check that:
+
+- the **VisitorQuery check** switch is on in the theme your store uses now;
+- you have chosen a plan and haven't reached its [monthly limit](#plans);
+- the orders come from your online store, and not from a [source we don't check](#what-is-not-checked).
 
 ## Orders placed with Buy it now
 
@@ -246,7 +244,6 @@ No detection is perfect, and some honest customers use a VPN. Canceling automati
 
 ## What is not checked
 
-- **Checkout pages.** The check runs on your store's pages, before checkout. Shopify doesn't allow it on the checkout pages.
 - **Point of Sale (POS).** Buyers in a physical shop don't open your online store.
 - **Draft orders.** You or your staff create these in the admin.
 - **Headless storefronts.** The check is part of a Shopify theme, so it doesn't run on a storefront built without one.

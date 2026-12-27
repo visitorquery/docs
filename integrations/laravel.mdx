@@ -117,7 +117,7 @@ Open the page with your form, wait ten seconds, then open `/visitorquery-check` 
 }
 ```
 
-**3. Try it with a VPN.** Connect to a VPN, open the form again, wait ten seconds and reload `/visitorquery-check`. A detected VPN shows `"status": "flagged"`. No service detects every VPN, so try another one if yours reads clean.
+**3. Try it with a VPN.** Connect to a VPN, open the form again, wait ten seconds and reload `/visitorquery-check`. A detected VPN shows `"status": "flagged"`. If it reads clean, reload the address after a few seconds or try another VPN.
 
 If the status is `missing`, see [Troubleshooting](#troubleshooting).
 
@@ -128,6 +128,7 @@ Some honest customers use a VPN. Refusing them costs you a customer, so for sign
 Read the verdict in your own code and leave the middleware off the route:
 
 ```php app/Http/Controllers/RegisterController.php
+use VisitorQuery\Laravel\Enums\VerdictStatus;
 use VisitorQuery\Laravel\Facades\VisitorQuery;
 
 public function store(Request $request)
@@ -142,7 +143,7 @@ public function store(Request $request)
 
     $user = new User($data);
     $user->visitorquery_session = $verdict->sessionId;
-    $user->needs_review = $verdict->isFlagged();
+    $user->needs_review = $verdict->status !== VerdictStatus::Clean;
     $user->save();
 
     return redirect('/');
@@ -170,7 +171,7 @@ Schema::table('users', function (Blueprint $table) {
 
 | Status | Meaning |
 |---|---|
-| `clean` | Every score is below its threshold, or the check has not finished |
+| `clean` | Every score is below its threshold |
 | `flagged` | A score reached its threshold |
 | `missing` | We have no result for this visitor |
 | `unavailable` | Your server could not get an answer from us |
@@ -180,19 +181,13 @@ In PHP, `status` is a `VerdictStatus` enum, for example `VerdictStatus::Clean`. 
 
 The current visitor's verdict is fetched once per request, however often you ask for it.
 
-## An unfinished check looks clean
+## Confirm the verdict in the background
 
-<Warning>
-  A check takes about five seconds, and sometimes up to ten. Until it finishes, the scores are 0 and the verdict is `clean`. A visitor who submits a form right after the page loads is not caught at that moment.
-</Warning>
-
-Every page load that contains the directive starts a new check. This means that a visitor who was already flagged reads as clean again for a few seconds after a reload. The same happens when a form comes back with validation errors.
-
-If letting someone through by mistake is expensive, look at the result again later. There are two ways to do it, and you can use both.
+For sign-ups, orders and anything else that matters, ask for the final verdict a few seconds after the request. There are two ways to do it, and we recommend using both.
 
 ### Ask again from a queued job
 
-Store the session ID, as in the example above, and ask again once the check has had time to finish:
+Store the session ID, as in the example above, and ask for the final verdict from a job:
 
 ```php app/Jobs/RecheckSignup.php
 namespace App\Jobs;
@@ -200,6 +195,7 @@ namespace App\Jobs;
 use App\Models\User;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use VisitorQuery\Laravel\Enums\VerdictStatus;
 use VisitorQuery\Laravel\Facades\VisitorQuery;
 
 class RecheckSignup implements ShouldQueue
@@ -212,7 +208,7 @@ class RecheckSignup implements ShouldQueue
     {
         $verdict = VisitorQuery::verdict($this->user->visitorquery_session);
 
-        if ($verdict->isFlagged()) {
+        if ($verdict->status !== VerdictStatus::Clean) {
             $this->user->needs_review = true;
             $this->user->save();
         }
@@ -305,16 +301,16 @@ The answer is `{"status":"ok"}`. The **Send test request** button in the dashboa
 
 ## When there is no verdict
 
-By default a visitor without a verdict is let through. A problem on our side, or a visitor who blocks scripts, never stops your customers. You can change both cases:
+Two settings decide what the middleware does when there is no verdict. For routes that need protection, we recommend `VISITORQUERY_ON_MISSING=block`:
 
 | Variable | When it applies | Default | With `block` the middleware answers |
 |---|---|---|---|
-| `VISITORQUERY_ON_UNAVAILABLE` | We can't be reached, are too slow, reject your key or answer with an error | `allow` | 503 |
-| `VISITORQUERY_ON_MISSING` | The visitor was never checked, for example because they block scripts or sent the form before the check started | `allow` | 403 |
+| `VISITORQUERY_ON_UNAVAILABLE` | Your server gets no answer from us | `allow` | 503 |
+| `VISITORQUERY_ON_MISSING` | We have no result for this visitor | `allow` | 403 |
+
+If you read the verdict in your own code, send everything that isn't `clean` to review, as in the [example above](#decide-case-by-case).
 
 Your server waits at most 4 seconds for an answer. An `unavailable` verdict is written to your log as a warning. Nothing is retried.
-
-Simple bots often send a form without running any script, so they are `missing` rather than `flagged`. Setting `VISITORQUERY_ON_MISSING=block` stops them. It also stops people whose browser blocks our script.
 
 A missing API key or an invalid setting is treated as a mistake in your setup. It throws a `ConfigurationException` whatever these two variables say.
 
@@ -411,7 +407,7 @@ For a visitor who was never checked, return `['data' => []]`. For an outage, ret
   </Accordion>
   <Accordion title="Nobody is ever flagged">
     Open `/visitorquery-check` from [Check that it works](#check-that-it-works) while connected to a VPN and look at the scores.
-    If they are 0, the check may not have finished. Wait ten seconds and reload that address, not the page with the form.
+    Wait ten seconds and reload that address, not the page with the form.
     If they are above 0 but below 0.9, consider a lower threshold.
   </Accordion>
   <Accordion title="The status is unavailable">
@@ -432,8 +428,7 @@ For a visitor who was never checked, return `['data' => []]`. For an outage, ret
 
 ## Known limits
 
-- **A check that has not finished looks clean.** See [above](#an-unfinished-check-looks-clean).
-- **No detection is perfect.** Some proxies and VPNs are missed, and an honest visitor can be flagged.
+- **No detection is perfect.** Now and then an honest visitor is flagged, which is why we suggest review over refusal.
 - **Don't cache pages that contain the directive.** The page holds an ID for one visitor. A full-page cache would give the same ID to everybody.
 - **The ID lives in the Laravel session.** It stays the same after login. Invalidating the session, as a normal logout does, creates a new one. We never receive your Laravel session ID.
 

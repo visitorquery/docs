@@ -3,9 +3,9 @@ title: Shopify
 description: See which Shopify orders came from a buyer behind a proxy or VPN, so you can review them before you ship
 ---
 
-<Warning>
-  **TODO before publishing:** the VisitorQuery app for Shopify is not available yet. This page is a draft. Two points are open and marked with TODO: the App Store link, and the text on cookies and privacy policies. The screenshots show an invented customer and invented orders.
-</Warning>
+<Note>
+  The app is coming soon to the Shopify App Store. The screenshots show an invented customer and invented orders.
+</Note>
 
 The VisitorQuery app checks the connection of people who visit your Shopify store. When one of them places an order, the app adds the result to that order. If the buyer was behind a proxy or VPN, you see it before you ship.
 
@@ -29,13 +29,9 @@ All of this depends on the visitor check, which you have to [turn on in your the
 
 ## Install the app
 
-<Warning>
-  **TODO before publishing:** add the App Store link.
-</Warning>
-
 <Steps>
   <Step title="Add the app">
-    Open VisitorQuery in the Shopify App Store, click **Install** and approve the permissions.
+    Once the app is available, open VisitorQuery in the Shopify App Store, click **Install** and approve the permissions.
   </Step>
   <Step title="Choose a plan">
     In the app, open **Plan** and click **Choose a plan**. Shopify shows the plans and handles the payment. There is a free plan. Orders are not checked until you choose one.
@@ -266,6 +262,7 @@ The app doesn't write anything in the order's **Notes**. Shopify prints notes on
 | Data | Kept for |
 |---|---|
 | Orders with their results, and the VisitorQuery check behind each one | 90 days |
+| Checks of visitors who didn't place an order | 30 days, or at most 90 days if we can't be sure there was no order |
 | Links between a checkout and a check | 7 days |
 | Customer data requests and the answers | 30 days |
 | Number of checked orders per month | 13 months |
@@ -273,13 +270,19 @@ The app doesn't write anything in the order's **Notes**. Shopify prints notes on
 
 When you uninstall the app, it loses access to your store right away. Shopify asks us to delete your store's data 48 hours later, and we then delete all of it from the app. The ratings and tags already on your orders stay in Shopify.
 
-Checks of visitors who never placed an order have no fixed end date. VisitorQuery keeps them until your store's data is deleted, and they are not linked to an order or a name.
-
 When a customer asks you for their data in Shopify, the request appears in the app under **Settings** for 30 days. Download our answer and pass it on to the customer. When Shopify asks us to delete a customer's data, the app does it by itself.
 
-<Warning>
-  **TODO before publishing:** confirm how the app behaves when a visitor declines cookies, and what stores should add to their privacy policy.
-</Warning>
+### Cookies and consent
+
+The check runs as fraud prevention. It doesn't ask shoppers for consent, and it also runs when a shopper declines cookies. It sets one session cookie, `vq_sid`, and keeps a few values in the browser tab's session storage. We don't use this data for advertising and don't sell it.
+
+### Your privacy policy
+
+You can add this text to your store's privacy policy and adapt it to your store:
+
+> We use VisitorQuery to detect whether an order is placed through a proxy or VPN, in order to prevent fraud. For this, your IP address and technical details of your connection are processed while you visit our store. No order is refused automatically because of the result.
+
+Our [legal page](https://visitorquery.com/legal) has the privacy details for the Shopify app and the data processing agreement for merchants.
 
 ## Troubleshooting
 
